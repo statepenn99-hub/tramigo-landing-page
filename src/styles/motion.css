@@ -1,0 +1,146 @@
+/* ==========================================================
+   Scroll Progress Bar (Native CSS Scroll-Driven + JS Fallback)
+   ========================================================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: var(--z-progress);
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-warm) 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes tramigo-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress {
+      animation: tramigo-scroll-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* ==========================================================
+   Scroll-Entry Reveals (View Timeline + IntersectionObserver Fallback)
+   ========================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes tramigo-reveal-up {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    [data-reveal] {
+      animation: tramigo-reveal-up auto linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 32%;
+    }
+  }
+
+  /* Fallback ONLY for browsers lacking native view() + animation-range */
+  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
+    [data-reveal].reveal-fallback-pending {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 480ms var(--ease-out),
+        transform 480ms var(--ease-out);
+    }
+
+    [data-reveal].reveal-fallback-pending.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ==========================================================
+   Micro-interactions (Opt-in via prefers-reduced-motion: no-preference)
+   ========================================================== */
+@keyframes tramigo-check-pop {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.4;
+  }
+  65% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tramigo-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(29, 78, 216, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(29, 78, 216, 0);
+  }
+}
+
+@keyframes tramigo-fade-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-step--done .demo-step__check {
+    animation: tramigo-check-pop 340ms var(--ease-spring) both;
+  }
+
+  .demo-step--active .demo-step__badge {
+    animation: tramigo-pulse-ring 1.9s ease-out infinite;
+  }
+
+  .builder-preview-animate {
+    animation: tramigo-fade-swap 280ms var(--ease-out) both;
+  }
+
+  .card-lift {
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      border-color var(--dur-fast) ease;
+  }
+
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+}
